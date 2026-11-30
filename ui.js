@@ -182,13 +182,15 @@ function refreshSyncOverview(){
   else if(navigator.onLine===false)summary="離線";
   else if(!els.loginBtn.disabled)summary="未連線";
   else if(classes.contains("err")){kind="err";summary="異常"}
+  else if(classes.contains("pending")){kind="sync";summary="待儲存"}
+  else if(classes.contains("sent")){kind="sync";summary="已送出同步"}
   else if(classes.contains("sync")||dirty){kind="sync";summary=classes.contains("sync")?"同步中":"待同步"}
-  else if(classes.contains("ok")){kind="ok";summary="已同步"}
+  else if(classes.contains("ok")){kind="ok";summary=status===els.stateDot&&els.statusText.textContent==="已同步成功"?"已同步成功":"已同步"}
   else summary="待同步";
   overview.dataset.kind=kind;overview.textContent=label+" "+summary;
  }
 }
-function setStatus(text,kind=""){els.statusText.textContent=text;els.stateDot.className=`dot ${kind}`.trim();refreshSyncOverview()}
+function setStatus(text,kind=""){els.statusText.textContent=text;els.stateDot.className=`dot ${kind} ${["pending","sent"].includes(kind)?"sync":""}`.trim();refreshSyncOverview()}
 function setConnected(connected){els.loginBtn.disabled=connected;els.openBtn.disabled=false;els.syncBtn.disabled=!connected;passwordTools?.connected(connected);refreshSyncOverview()}
 function setIdentity(value){identityValue=value;els.identity.textContent=value}
 function setMeta(meta){const d=new Date(meta?.modifiedTime||""),stamp=Number.isNaN(d.getTime())?"":`${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,"0")}-${String(d.getDate()).padStart(2,"0")} ${String(d.getHours()).padStart(2,"0")}:${String(d.getMinutes()).padStart(2,"0")}:${String(d.getSeconds()).padStart(2,"0")}`;els.fileMeta.textContent=meta?.name?meta.name+(stamp?" · "+stamp:""):""}

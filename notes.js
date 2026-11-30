@@ -35,7 +35,7 @@ function create(root,read,write,openAction,fileId=()=>"",embedded=null){
  const info=btn("ⓘ","note-info",()=>help.showModal());
  info.setAttribute("aria-label","查看筆記操作說明");info.setAttribute("aria-haspopup","dialog");
  help.setAttribute("aria-label","筆記操作說明");
- for(const hint of ["↑／↓ 直接切換到相鄰可見列。游標靠前時到列首，靠後時到列尾。","列首按 Enter 可在前方插入同階空列；列尾按 Enter 時，若下一列是子列，會新增同階子列。","列尾按 Delete 或下一列開頭按 Backspace，可合併相鄰文字列。","Tab 增加縮排，Shift＋Tab 減少縮排。","Shift＋↑／↓ 第一次選取目前列，再按延伸選取。Esc 取消選取。","Ctrl＋↑／↓ 或拖曳圓點移動列，已選取的多列會一起移動。","Page Up／Down 跳到同一父節點下的第一列／最後一列。","Alt＋←／→ 或點三角形收合、展開子列。","Ctrl／⌘＋C、X、V 可複製、剪下、貼上選取列。"])list.append(el("li","",hint));
+ for(const hint of ["↑／↓ 直接切換到相鄰可見列。游標靠前時到列首，靠後時到列尾。","列首按 Enter 可在前方插入同階空列；有子列時，在列尾按 Enter 會在展開的項目下新增子列，或在收合的分支後方新增同階列。","列尾按 Delete 或下一列開頭按 Backspace，可合併相鄰文字列。","Tab 增加縮排，Shift＋Tab 減少縮排。","Shift＋↑／↓ 第一次選取目前列，再按延伸選取。Esc 取消選取。","Ctrl＋↑／↓ 或拖曳圓點移動列，已選取的多列會一起移動。","Page Up／Down 跳到同一父節點下的第一列／最後一列。","Alt＋←／→ 或點三角形收合、展開子列。","Ctrl／⌘＋C、X、V 可複製、剪下、貼上選取列。"])list.append(el("li","",hint));
  list.append(el("li","","貼上已複製或剪下的列時，將游標放在列首或列尾，分別插在該列之前或之後。"),el("li","","Ctrl＋Z（Mac 為 ⌘＋Z）逐步復原目前筆記頁的文字與列操作。"));
  list.append(el("li","","在正在編輯的文字框拖曳可圈選文字；從其他列或空白處拖曳可選取多列。拖曳列首圓點可移動列或整組選取列。"));
  help.append(el("h2","","筆記操作說明"),list,btn("關閉","btn",()=>help.close()));
@@ -317,7 +317,10 @@ function create(root,read,write,openAction,fileId=()=>"",embedded=null){
     const start=field.selectionStart??0,end=field.selectionEnd??0;
     if(key==="Enter"&&!e.ctrlKey&&!e.metaKey){
      e.preventDefault();
-     if(r.type==="text"&&field.value&&start===0&&end===0){
+     if(parent&&r.collapsed&&start===end&&(r.type!=="text"||end===field.value.length)){
+      const after=endOfBranch(rows,i);
+      modify(rs=>rs.splice(after,0,textRow("",r.depth)),after,0);
+     }else if(r.type==="text"&&field.value&&start===0&&end===0){
       modify(rs=>rs.splice(i,0,textRow("",r.depth)),i+1,0);
      }else{
       modify(rs=>{

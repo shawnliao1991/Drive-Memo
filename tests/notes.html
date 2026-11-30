@@ -36,7 +36,12 @@ document.querySelector("iframe").onload=function(){
  check(fields().length===2&&d.activeElement===fields()[1]&&fields()[1].selectionStart===0,"branch remains collapsed and caret stays on parent");
  press(fields()[1],"z",{ctrlKey:true});
  fields()[0].setSelectionRange(fields()[0].value.length,fields()[0].value.length);
- press(fields()[0],"Enter");check(getBook()[0].rows[1].depth===1&&fields().length===3,"Enter opens branch and adds child");
+ press(fields()[0],"Enter");
+ check(getBook()[0].rows.map(r=>[r.text,r.depth]).join("|")==="Parent,0|Child,1|,0","Enter after folded branch skips descendants");
+ check(fields().length===2&&d.activeElement===fields()[1],"parent stays folded and caret moves to new sibling");
+ press(fields()[1],"z",{ctrlKey:true});page.querySelector(".tree-fold").click();
+ fields()[0].setSelectionRange(fields()[0].value.length,fields()[0].value.length);
+ press(fields()[0],"Enter");check(getBook()[0].rows[1].depth===1&&fields().length===3,"Enter on expanded parent adds child");
  fields()[0].setSelectionRange(0,0);press(fields()[0],"Enter");
  check(getBook()[0].rows.map(r=>r.depth).join()==="0,0,1,1"&&fields()[1].value==="Parent","Enter before expanded parent preserves children");
  press(fields()[1],"z",{ctrlKey:true});

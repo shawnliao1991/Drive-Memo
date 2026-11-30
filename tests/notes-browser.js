@@ -35,6 +35,7 @@ const assert=require("node:assert/strict");
   assert(await page.locator("#datePicker .calendar-day").first().isVisible());
   await page.locator("#bulletDateButton").click();
   assert.equal(await page.locator("#priorityPicker").evaluate(el=>getComputedStyle(el).gridTemplateColumns.split(" ").length),4);
+  assert.deepEqual(await page.locator("#priorityPicker button").evaluateAll(buttons=>buttons.map(b=>b.getBoundingClientRect().height)),[58,58,58,58]);
   assert.equal(await page.locator("#actionRowsEditor .note-info, #actionRowsEditor .note-guides-btn").count(),0);
   assert.deepEqual(await actionRows.evaluateAll(fields=>fields.map(f=>f.value)),["Action parent","Action child"]);
   assert.equal(await actionRows.nth(1).evaluate(f=>f.closest(".note-row").style.getPropertyValue("--depth")),"1");
